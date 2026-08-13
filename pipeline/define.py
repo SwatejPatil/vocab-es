@@ -36,9 +36,16 @@ BAD_POS = {"det", "pron", "prep", "conj", "article", "contraction", "num",
 GENDER_TAGS = {"masculine": "m", "feminine": "f"}
 
 
+# Tags marking a sense as a pointer at some other headword rather than a meaning.
+# `form-of` covers inflections (va -> ir). `alt-of` covers spelling redirects,
+# which read as ordinary definitions and otherwise sail through: `ay` is an
+# obsolete spelling of `hay`, `guión` was deprecated in favour of `guion` in 2010.
+# Neither is a word to put on a card.
+REDIRECT_TAGS = {"form-of", "inflection-of", "alt-of"}
+
+
 def is_form_of(sense: dict) -> bool:
-    tags = sense.get("tags") or []
-    return "form-of" in tags or "inflection-of" in tags
+    return bool(REDIRECT_TAGS & set(sense.get("tags") or []))
 
 
 def first_gloss(sense: dict) -> str | None:

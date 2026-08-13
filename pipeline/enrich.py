@@ -63,6 +63,33 @@ Return JSON with these keys:
 Respond with JSON only."""
 
 
+MAX_GLOSS = 60
+
+# A few Spanish verbs have no natural "to X" English equivalent — `soler` is best
+# glossed "used to, usually" — so they are exempt from the infinitive check.
+VERBLESS_OK = {"soler", "haber", "hay"}
+
+
+def gloss_fits_pos(gloss: str, pos: str, lemma: str) -> bool:
+    """Reject a repair whose grammatical shape contradicts the word's POS.
+
+    The model occasionally glosses a noun with the meaning of a phrase the noun
+    appears in: `cabo` (end, cape, corporal) came back as "to carry out, do",
+    which is what `llevar a cabo` means. The word is still a noun, and an
+    infinitive gloss on a noun card is simply wrong.
+    """
+    infinitive = gloss.lower().startswith("to ")
+    if pos == "VERB":
+        return infinitive or lemma in VERBLESS_OK
+    return not infinitive
+
+
+def shorten(gloss: str) -> str:
+    """Trim a Wiktionary gloss to card length by dropping its parenthetical."""
+    head = gloss.split("(")[0].strip().rstrip(",;")
+    return (head or gloss)[:MAX_GLOSS]
+
+
 def build_prompt(w: dict, need_examples: bool) -> str:
     cands = [w["gloss"], *w.get("other_glosses", [])]
     lines = [
@@ -205,11 +232,15 @@ def main() -> int:
         fresh = asyncio.run(run(todo, model, concurrency, base_url, api_key))
         cached.update(fresh)
 
-    out, repaired, filled = [], [], 0
+    out, repaired, filled, rejected = [], [], 0, []
     for w in words:
         r = cached.get(w["lemma"])
         if not r:
             out.append(w)  # keep the Wiktionary gloss if the call failed
+            continue
+        if not gloss_fits_pos(r["gloss"], w["pos"], w["lemma"]):
+            rejected.append((w["lemma"], w["pos"], r["gloss"]))
+            out.append({**w, "gloss": shorten(w["gloss"]), "gloss_wikt": w["gloss"]})
             continue
         if r["changed"] and r["gloss"].lower() != w["gloss"].lower():
             repaired.append((w["lemma"], w["gloss"], r["gloss"]))
@@ -222,6 +253,11 @@ def main() -> int:
 
     write_json(INTERIM / "enriched.json", out)
     print(f"\n{len(repaired):,} glosses changed meaning, {filled:,} words got generated examples")
+    if rejected:
+        print(f"{len(rejected):,} repairs rejected as contradicting the word's POS "
+              f"(kept Wiktionary instead):")
+        for lemma, pos, gloss in rejected[:8]:
+            print(f"  {lemma:<16} {pos:<5} {gloss!r}")
     print("\nBiggest repairs:")
     for lemma, old, new in sorted(repaired, key=lambda r: -len(r[1]))[:12]:
         print(f"  {lemma:<16} {old[:52]!r}\n{'':<18}-> {new!r}")

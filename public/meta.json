@@ -1,0 +1,11 @@
+{
+  "deckId": "es-frequency",
+  "built": "2026-08-12",
+  "count": 2000,
+  "checksum": "944423e75ef0",
+  "sources": [
+    "hermitdave/FrequencyWords",
+    "kaikki.org (Wiktionary)",
+    "Tatoeba"
+  ]
+}

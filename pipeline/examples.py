@@ -123,7 +123,21 @@ def main() -> int:
     out = []
     covered = 0
     for i, w in enumerate(words):
-        cands = sorted(hits.get(i, []))  # shortest first
+        lemma = w["lemma"]
+
+        def priority(cand: tuple[int, int, str]) -> tuple[int, int]:
+            """Exact lemma first, then shortest.
+
+            Surface-form matching cannot tell homographs apart: `comas` is both
+            the plural of `coma` (comma) and a form of `comer` (to eat), so
+            "No comas como cerdo" was being served as the example for `coma`.
+            Preferring sentences that contain the lemma itself resolves most of
+            these in favour of the right word.
+            """
+            length, _, text = cand
+            return (0 if lemma in tokens(text) else 1, length)
+
+        cands = sorted(hits.get(i, []), key=priority)
         examples = []
         for _, sid, text in cands:
             en = eng.get(links[sid])
