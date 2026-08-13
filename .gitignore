@@ -1,0 +1,19 @@
+# secrets — never commit
+.env
+*.env
+!.env.example
+
+# pipeline working data (large, regenerable)
+pipeline/data/raw/
+pipeline/data/interim/
+pipeline/.venv/
+__pycache__/
+*.pyc
+
+# node / vite
+node_modules/
+dist/
+.vite/
+
+# os
+.DS_Store
