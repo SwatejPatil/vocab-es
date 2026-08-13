@@ -1,0 +1,299 @@
+/* Phone-first. This gets used on a bus, one-handed, so the card is large,
+   the answer buttons sit in thumb reach, and nothing depends on hover. */
+
+:root {
+  --bg: #1c1917;
+  --surface: #292524;
+  --surface-2: #35302c;
+  --text: #f5f5f4;
+  --muted: #a8a29e;
+  --accent: #fbbf24;
+  --again: #ef4444;
+  --good: #22c55e;
+  --radius: 18px;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The `hidden` attribute is only a UA rule of `display: none`, so any explicit
+   display here (the card and the answer row are both flex) silently outranks
+   it — which showed the answer buttons on an unrevealed card. */
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+  /* Respect the notch and the home indicator. */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overscroll-behavior: none;
+}
+
+header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px 4px;
+}
+
+.stats {
+  display: flex;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.stats b {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.tools {
+  display: flex;
+  gap: 8px;
+}
+
+.tools button {
+  background: var(--surface);
+  color: var(--muted);
+  border: 0;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.tools button:active {
+  background: var(--surface-2);
+}
+
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 8px 16px;
+  min-height: 0;
+}
+
+#install-nag {
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 22px 20px;
+  min-height: 44vh;
+  display: flex;
+  flex-direction: column;
+  touch-action: none; /* we handle the gesture ourselves */
+  user-select: none;
+  cursor: grab;
+  will-change: transform;
+}
+
+.card.dragging {
+  cursor: grabbing;
+}
+
+/* Colour wash showing which way the current drag would commit. */
+.card[data-hint="again"] {
+  box-shadow: inset 0 0 0 2px var(--again);
+}
+
+.card[data-hint="good"] {
+  box-shadow: inset 0 0 0 2px var(--good);
+}
+
+.card-top {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.card-top .remaining {
+  margin-left: auto;
+}
+
+.pos {
+  background: var(--surface-2);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.prompt {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px 0;
+}
+
+.word {
+  font-size: clamp(32px, 9vw, 46px);
+  font-weight: 600;
+  text-align: center;
+}
+
+.gender {
+  color: var(--muted);
+  font-size: 20px;
+}
+
+.card.revealed .prompt {
+  flex: 0;
+  padding-bottom: 8px;
+}
+
+.gloss {
+  font-size: 22px;
+  color: var(--accent);
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.examples {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.examples li {
+  border-top: 1px solid var(--surface-2);
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ex-es {
+  font-size: 15px;
+}
+
+.ex-en {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.tap-hint {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+#answers {
+  display: flex;
+  gap: 10px;
+}
+
+#answers button {
+  flex: 1;
+  border: 0;
+  border-radius: 12px;
+  padding: 16px 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#answers small {
+  font-weight: 400;
+  opacity: 0.8;
+  font-size: 11px;
+}
+
+#answers .again {
+  background: var(--again);
+}
+
+#answers .good {
+  background: var(--good);
+}
+
+#done {
+  text-align: center;
+  color: var(--muted);
+}
+
+#done h2 {
+  color: var(--text);
+}
+
+footer {
+  padding: 8px 16px 14px;
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 20px);
+  background: var(--surface-2);
+  color: var(--text);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+#toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.fatal {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--again);
+}
+
+/* Desktop gets a centred column rather than a stretched phone layout. */
+@media (min-width: 720px) {
+  body {
+    max-width: 620px;
+    margin: 0 auto;
+  }
+
+  .card {
+    min-height: 380px;
+  }
+}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- viewport-fit + user-scalable=no: this is a swipe surface, and pinch-zoom
+         during a drag makes the gesture unreadable. -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
+    />
+    <meta name="theme-color" content="#1c1917" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Vocab ES" />
+    <title>Spanish Vocab</title>
+  </head>
+  <body>
+    <header>
+      <div class="stats">
+        <span><b id="stat-due">0</b> due</span>
+        <span><b id="stat-learning">0</b> learning</span>
+        <span><b id="stat-review">0</b> known</span>
+        <span><b id="stat-unseen">0</b> unseen</span>
+        <span><b id="stat-session">0</b> today</span>
+      </div>
+      <div class="tools">
+        <button id="btn-speak" title="Say it again (s)">🔊</button>
+        <button id="btn-export" title="Save progress to a file">Export</button>
+        <button id="btn-import" title="Load progress from a file">Import</button>
+        <button id="btn-reset" title="Erase all progress">Reset</button>
+        <input id="file-import" type="file" accept="application/json" hidden />
+      </div>
+    </header>
+
+    <main>
+      <div id="install-nag" hidden>
+        Add this to your Home Screen — installed apps keep their data far longer
+        than a browser tab, and this one only stores progress on the device.
+      </div>
+
+      <section id="card" class="card" hidden></section>
+
+      <section id="done" hidden>
+        <h2>Nothing left for now</h2>
+        <p>You reviewed <b id="done-count">0</b> cards. Come back when more are due.</p>
+      </section>
+
+      <div id="answers" hidden>
+        <button id="btn-again" class="again">
+          Again <small id="gap-again"></small>
+        </button>
+        <button id="btn-good" class="good">
+          Got it <small id="gap-good"></small>
+        </button>
+      </div>
+    </main>
+
+    <footer>
+      <span id="deck-info"></span>
+      <span class="hint">tap to flip · swipe left / right · space + arrows on desktop</span>
+    </footer>
+
+    <div id="toast"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
